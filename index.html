@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>For Elvis 🧸</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --soft-pink: #ffb7c5;
+            --soft-blue: #b3e5fc;
+            --soft-purple: #e1bee7;
+            --text-color: #5d4037;
+        }
+
+        body {
+            margin: 0;
+            background-color: #fff9fb;
+            font-family: 'Comic Sans MS', cursive;
+            color: var(--text-color);
+            overflow-x: hidden;
+            text-align: center;
+        }
+
+        /* Message Bubble */
+        #bubble {
+            position: fixed;
+            top: 20px;
+            right: 80px;
+            background: white;
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 200px;
+            font-size: 14px;
+            display: none;
+            z-index: 1000;
+        }
+        #bubble::after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            top: 20px;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            border-left: 10px solid white;
+        }
+
+        /* The Panda Container */
+        #pandaContainer {
+            position: fixed;
+            z-index: 1001;
+            transition: all 1s ease-in-out;
+        }
+
+        #pandaImg {
+            width: 100px;
+            height: auto;
+        }
+
+        .peeking { top: 10px; right: 10px; transform: rotate(-10deg); }
+
+        /* Photo Stage */
+        .stage {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            height: 250px;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        #photoBox {
+            position: absolute;
+            bottom: 30px;
+            left: -500px;
+        }
+
+        #photoBox img {
+            height: 180px; 
+            width: auto;
+            border: 8px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-radius: 4px;
+        }
+
+        /* UI Elements */
+        .card {
+            background: rgba(255, 255, 255, 0.8);
+            margin: 50px auto;
+            padding: 30px;
+            width: 80%;
+            border-radius: 25px;
+            border: 3px dashed var(--soft-pink);
+        }
+
+        h1 { color: var(--soft-pink); font-size: 40px; }
+        
+        button {
+            background: var(--soft-pink);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        .envelope {
+            width: 150px; height: 100px; background: var(--soft-blue);
+            margin: 50px auto; position: relative; cursor: pointer;
+            border-radius: 5px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .flap {
+            width: 0; height: 0;
+            border-left: 75px solid transparent; border-right: 75px solid transparent;
+            border-bottom: 50px solid var(--soft-pink);
+            position: absolute; top: -50px; left: 0; transition: 0.6s; transform-origin: bottom;
+        }
+        
+        .open .flap { transform: rotateX(180deg); }
+    </style>
+</head>
+<body>
+
+    <div id="intro">
+        <h1>To Elvis 🧸</h1>
+        <div class="envelope" onclick="openLetter()" id="env">
+            <div class="flap"></div>
+        </div>
+        <p>Click to open your surprise!</p>
+    </div>
+
+    <!-- The Panda -->
+    <div id="pandaContainer" class="peeking" style="display:none;">
+        <img id="pandaImg" src="waving.gif">
+        <div id="bubble"></div>
+    </div>
+
+    <div id="letter" class="card" style="display:none;">
+        <h2>For my favorite person 💕</h2>
+        <p>I hope this makes you smile today...</p>
+        <button onclick="startGame()">Will u be my mpepi 🤣🙏</button>
+    </div>
+
+    <div id="loveGame" class="card" style="display:none;">
+        <h2>Will you be my Valentine forever?</h2>
+        <button onclick="alert('Yay! ❤️')">YES</button>
+        <button id="noBtn" onmouseover="moveNo()">No</button>
+    </div>
+
+    <div class="stage">
+        <div id="photoBox">
+            <img src="pic1.jpg" id="currentImg">
+        </div>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="transform.mp3" type="audio/mp3">
+    </audio>
+
+<script>
+    const wavingGif = "waving.gif";
+    const walkingGif = "walking.gif";
+    const photos = ["pic1.jpg", "pic2.jpg", "pic3.jpg"];
+    const messages = [
+        "hi",
+        "its valentines day elvis",
+        "i have a gift for u",
+        "i tried coding and its really hard but i tried my best",
+        "i love you",
+        "i hope i see you today",
+        "bear with me i tried making today special for u"
+    ];
+
+    let photoIdx = 0;
+
+    function openLetter() {
+        document.getElementById("env").classList.add("open");
+        const music = document.getElementById("bgMusic");
+        music.play().catch(e => console.log("Audio play blocked"));
+
+        setTimeout(() => {
+            document.getElementById("intro").style.display = "none";
+            document.getElementById("letter").style.display = "block";
+            document.getElementById("pandaContainer").style.display = "block";
+            startPandaSequence();
+        }, 800);
+    }
+
+    async function startPandaSequence() {
+        const pandaImg = document.getElementById("pandaImg");
+        const bubble = document.getElementById("bubble");
+        
+        bubble.style.display = "block";
+        
+        for (let i = 0; i < messages.length; i++) {
+            bubble.innerText = messages[i];
+            await new Promise(r => setTimeout(r, 3000));
+        }
+        
+        bubble.style.display = "none";
+        movePandaToPush();
+    }
+
+    function movePandaToPush() {
+        const pandaCont = document.getElementById("pandaContainer");
+        const pandaImg = document.getElementById("pandaImg");
+
+        // Switch to walking and drop to bottom
+        pandaImg.src = walkingGif;
+        pandaCont.style.top = "calc(100% - 150px)";
+        pandaCont.style.left = "-150px";
+        pandaCont.style.right = "auto";
+        
+        setTimeout(() => {
+            startPushingPhotos();
+        }, 1200);
+    }
+
+    function startPushingPhotos() {
+        const box = document.getElementById("photoBox");
+        const pandaCont = document.getElementById("pandaContainer");
+        let pos = -500;
+
+        const pushTimer = setInterval(() => {
+            pos += 4;
+            box.style.left = pos + "px";
+            pandaCont.style.left = (pos - 100) + "px";
+
+            if (pos > window.innerWidth) {
+                photoIdx++;
+                if (photoIdx < photos.length) {
+                    document.getElementById("currentImg").src = photos[photoIdx];
+                    pos = -500;
+                } else {
+                    clearInterval(pushTimer);
+                    pandaGoodbye();
+                }
+            }
+        }, 20);
+    }
+
+    function pandaGoodbye() {
+        const pandaImg = document.getElementById("pandaImg");
+        const pandaCont = document.getElementById("pandaContainer");
+        const bubble = document.getElementById("bubble");
+
+        pandaImg.src = wavingGif;
+        bubble.innerText = "Bye Elvis! ❤️";
+        bubble.style.display = "block";
+
+        setTimeout(() => {
+            bubble.style.display = "none";
+            pandaImg.src = walkingGif;
+            pandaCont.style.transition = "all 3s linear";
+            pandaCont.style.left = "120vw";
+        }, 3000);
+    }
+
+    function startGame() {
+        document.getElementById("loveGame").style.display = "block";
+    }
+
+    function moveNo() {
+        let btn = document.getElementById("noBtn");
+        btn.style.position = "absolute";
+        btn.style.left = Math.random() * 80 + "%";
+        btn.style.top = Math.random() * 80 + "%";
+    }
+</script>
+</body>
+</html>
